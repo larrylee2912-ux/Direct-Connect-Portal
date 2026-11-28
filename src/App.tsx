@@ -97,13 +97,17 @@ export default function App() {
     async function bootstrap() {
       try {
         const sessionRes = await fetch('/api/devices/session', { credentials: 'include' });
-        if (sessionRes.ok) {
-          const data = (await sessionRes.json()) as { snapshot: PortalSnapshot };
-          if (!cancelled) {
-            setSnapshot(data.snapshot);
-          }
+        const contentType = sessionRes.headers.get('content-type') || '';
+        if (!sessionRes.ok || !contentType.includes('application/json')) {
+          // Static Pages has no Express backend. Never parse its HTML fallback as JSON.
+          if (!cancelled) setBootError('BACKEND_NOT_BOUND_STATIC_PREVIEW');
           return;
         }
+        const data = (await sessionRes.json()) as { snapshot: PortalSnapshot };
+        if (!cancelled) {
+          setSnapshot(data.snapshot);
+        }
+        return;
 
         const platform = detectPlatform();
         const { role, defaultName } = suggestDeviceRole(platform);
@@ -412,9 +416,19 @@ export default function App() {
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="surface-panel max-w-md rounded-xl p-6">
           <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Unable to Initialize Device Passport
+            Direct Connect Portal — Static Preview
           </h1>
-          <p className="mt-2 text-xs text-red-600 dark:text-red-400">{bootError}</p>
+          <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+            {bootError === 'BACKEND_NOT_BOUND_STATIC_PREVIEW'
+              ? 'Authorized Express/WebSocket backend is not bound to this static Pages build. Dialer, email and device pairing require the owner-approved backend; no credentials or live communications are active.'
+              : bootError}
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-slate-700 dark:text-slate-300">
+            <li>Phone dialer connection — requires Device Bridge approval</li>
+            <li>Unified email workspace — requires authorized account binding</li>
+            <li>Companion-device pairing — requires live backend session</li>
+          </ul>
+          <p className="mt-3 text-[10px] text-slate-500">Powered by Leeway Innovations — A Leeway Industries Product</p>
         </div>
       </div>
     );
