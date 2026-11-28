@@ -49,6 +49,52 @@ import {
 
 type ActiveTab = 'dialer' | 'mail' | 'devices' | 'audit';
 
+function staticPreviewSnapshot(): PortalSnapshot {
+  const now = new Date().toISOString();
+  const device: DevicePassport = {
+    deviceId: 'static-preview-device',
+    deviceName: 'Static Preview',
+    role: 'companion',
+    platform: 'web',
+    userAgentSummary: 'GitHub Pages static preview',
+    bridgeGroupId: 'STATIC_PREVIEW',
+    online: false,
+    lastSeenAt: now,
+    pairedAt: now,
+    capabilities: {
+      telUriHandoff: false,
+      webNotifications: 'unsupported',
+      microphone: 'adapter-required',
+      pwaInstalled: false,
+      nativeBridgeAdapter: 'not-installed',
+      browserOnline: false,
+    },
+  };
+  return {
+    currentDevice: device,
+    pairedDevices: [],
+    activePhoneBridge: null,
+    dialOrders: [],
+    emailAccounts: [],
+    emailMessages: [],
+    emailOutboxQueue: [],
+    receipts: [],
+    governance: {
+      productBranding: 'LeeWay Direct Connect Portal',
+      creatorAuthority: 'Creator / Leonard J. Lee',
+      formulaFabricConfigured: false,
+      formulaFabricStatus: 'BLOCKED_EXTERNAL_AUTHORITY_UNAVAILABLE',
+      receiptAuthorityConfigured: false,
+      receiptAuthorityStatus: 'LOCAL_UNVERIFIED_RECEIPT_ONLY',
+      veritasStatus: 'BLOCKED_EXTERNAL_VERITAS_REQUIRED',
+      deviceMcpGatewayConfigured: false,
+      gmailOAuthConfigured: false,
+      outlookOAuthConfigured: false,
+      oauthCallbackUrl: '',
+    },
+  };
+}
+
 export default function App() {
   const [snapshot, setSnapshot] = useState<PortalSnapshot | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('dialer');
@@ -100,7 +146,10 @@ export default function App() {
         const contentType = sessionRes.headers.get('content-type') || '';
         if (!sessionRes.ok || !contentType.includes('application/json')) {
           // Static Pages has no Express backend. Never parse its HTML fallback as JSON.
-          if (!cancelled) setBootError('BACKEND_NOT_BOUND_STATIC_PREVIEW');
+          if (!cancelled) {
+            setBootError('BACKEND_NOT_BOUND_STATIC_PREVIEW');
+            setSnapshot(staticPreviewSnapshot());
+          }
           return;
         }
         const data = (await sessionRes.json()) as { snapshot: PortalSnapshot };
@@ -411,29 +460,6 @@ export default function App() {
     setSnapshot(res.snapshot);
   };
 
-  if (bootError) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="surface-panel max-w-md rounded-xl p-6">
-          <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Direct Connect Portal — Static Preview
-          </h1>
-          <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-            {bootError === 'BACKEND_NOT_BOUND_STATIC_PREVIEW'
-              ? 'Authorized Express/WebSocket backend is not bound to this static Pages build. Dialer, email and device pairing require the owner-approved backend; no credentials or live communications are active.'
-              : bootError}
-          </p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-slate-700 dark:text-slate-300">
-            <li>Phone dialer connection — requires Device Bridge approval</li>
-            <li>Unified email workspace — requires authorized account binding</li>
-            <li>Companion-device pairing — requires live backend session</li>
-          </ul>
-          <p className="mt-3 text-[10px] text-slate-500">Powered by Leeway Innovations — A Leeway Industries Product</p>
-        </div>
-      </div>
-    );
-  }
-
   if (!snapshot) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-slate-600 dark:text-slate-300">
@@ -456,6 +482,15 @@ export default function App() {
 
   return (
     <div className="portal-widget-shell">
+      {bootError && (
+        <div className="mx-auto mt-3 flex max-w-7xl items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-100 px-4 py-3 text-amber-900 shadow-sm dark:border-amber-300/30 dark:bg-amber-950/40 dark:text-amber-100">
+          <WifiOff size={18} className="mt-0.5 shrink-0" />
+          <div className="min-w-0 text-xs leading-relaxed">
+            <strong className="block font-black">Static Preview - backend not bound</strong>
+            Dialer, email and pairing views are visible, but live actions require the owner-approved Express/WebSocket backend. No credentials or communications are active.
+          </div>
+        </div>
+      )}
       <div className="portal-widget-card surface-panel">
       {/* Clean Solid 3-Zone Header */}
       <header className="surface-panel sticky top-0 z-30 shrink-0 border-x-0 border-t-0">
