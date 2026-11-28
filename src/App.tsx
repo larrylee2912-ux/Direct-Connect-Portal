@@ -159,7 +159,7 @@ export default function App() {
       try {
         const sessionRes = await fetch(apiUrl('/api/devices/session'), { credentials: 'include' });
         const contentType = sessionRes.headers.get('content-type') || '';
-        if (!sessionRes.ok || !contentType.includes('application/json')) {
+        if (!contentType.includes('application/json')) {
           // Static Pages has no Express backend. Never parse its HTML fallback as JSON.
           if (!cancelled) {
             setBootError('BACKEND_NOT_BOUND_STATIC_PREVIEW');
@@ -167,11 +167,18 @@ export default function App() {
           }
           return;
         }
-        const data = (await sessionRes.json()) as { snapshot: PortalSnapshot };
-        if (!cancelled) {
-          setSnapshot(data.snapshot);
+        if (sessionRes.ok) {
+          const data = (await sessionRes.json()) as { snapshot: PortalSnapshot };
+          if (!cancelled) {
+            setSnapshot(data.snapshot);
+          }
+          return;
         }
-        return;
+        // A JSON 401 means the backend is live but this browser has no device
+        // passport yet. Register one instead of falling back to static preview.
+        if (sessionRes.status !== 401) {
+          throw new Error(`Device session check failed (${sessionRes.status}).`);
+        }
 
         const platform = detectPlatform();
         const { role, defaultName } = suggestDeviceRole(platform);
