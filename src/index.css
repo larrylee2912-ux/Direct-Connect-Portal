@@ -1,0 +1,273 @@
+/*
+ * LEEWAY HEADER — DO NOT REMOVE
+ *
+ * REGION: LEEWAY.PORTAL.STYLING
+ * TAG: LEEWAY.PORTAL.TAILWIND.THEME
+ *
+ * 5WH:
+ * WHAT = Global Tailwind CSS v4 stylesheet with clean solid panels, physical tactile button styles, and dark variant support.
+ * WHY = Provide a calm, high-contrast workspace with real hard-edged physical button ergonomics and zero background motion.
+ * WHO = Leonard J. Lee / Leeway Innovations — A Leeway Industries Product
+ * WHERE = src/index.css
+ * WHEN = 2026-11-27
+ * HOW = Uses Tailwind v4 @import, @custom-variant dark, solid surface cards, and tactile beveled button utilities.
+ *
+ * LICENSE = MIT
+ */
+
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-widget-shell {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  color: #0f172a;
+  background-color: #e2e8f0;
+}
+
+.dark .portal-widget-shell {
+  color: #f1f5f9;
+  background-color: #020617;
+}
+
+.portal-widget-card {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 64rem);
+  height: min(48rem, calc(100dvh - 2rem));
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+@media (max-width: 639px) {
+  .portal-widget-shell {
+    padding: max(0.5rem, env(safe-area-inset-top)) 0
+      max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .portal-widget-card {
+    width: 100%;
+    height: calc(100dvh - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    border-radius: 0.75rem;
+  }
+}
+
+/* Clean, solid high-contrast surface panels */
+.surface-panel {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dark .surface-panel {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+}
+
+.surface-subpanel {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.dark .surface-subpanel {
+  background-color: #090f1e;
+  border: 1px solid #334155;
+}
+
+/* Tactile physical hard-face buttons */
+.btn-hard {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border: 1px solid #94a3b8;
+  border-bottom-width: 3px;
+  border-bottom-color: #64748b;
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+}
+
+.btn-hard:hover:not(:disabled) {
+  filter: brightness(0.98);
+}
+
+.btn-hard:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+
+.dark .btn-hard {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  border: 1px solid #475569;
+  border-bottom-width: 3px;
+  border-bottom-color: #020617;
+  color: #f1f5f9;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.dark .btn-hard:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-hard-primary {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  border: 1px solid #1d4ed8;
+  border-bottom-width: 3px;
+  border-bottom-color: #1e3a8a;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 4px rgba(15, 23, 42, 0.18);
+  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+}
+
+.btn-hard-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-hard-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.btn-hard-dark {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-bottom-width: 3px;
+  border-bottom-color: #020617;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 4px rgba(15, 23, 42, 0.22);
+  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+}
+
+.btn-hard-dark:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn-hard-dark:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.dark .btn-hard-dark {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  border: 1px solid #94a3b8;
+  border-bottom-width: 3px;
+  border-bottom-color: #64748b;
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.btn-hard-emerald {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border: 1px solid #047857;
+  border-bottom-width: 3px;
+  border-bottom-color: #064e3b;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 4px rgba(15, 23, 42, 0.18);
+  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+}
+
+.btn-hard-emerald:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-hard-emerald:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.btn-hard-danger {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  border: 1px solid #b91c1c;
+  border-bottom-width: 3px;
+  border-bottom-color: #7f1d1d;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 4px rgba(15, 23, 42, 0.18);
+  transition: transform 80ms ease, filter 120ms ease, box-shadow 80ms ease;
+}
+
+.btn-hard-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-hard-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+/* Raised physical hardware keycap button for the phone dialer */
+.btn-hard-key {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border: 1px solid #94a3b8;
+  border-bottom-width: 4px;
+  border-bottom-color: #64748b;
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 3px rgba(15, 23, 42, 0.1);
+  transition: transform 70ms ease, border-bottom-width 70ms ease, filter 100ms ease;
+}
+
+.btn-hard-key:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  border-color: #60a5fa;
+  border-bottom-color: #2563eb;
+}
+
+.btn-hard-key:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.18);
+}
+
+.dark .btn-hard-key {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  border: 1px solid #475569;
+  border-bottom-width: 4px;
+  border-bottom-color: #020617;
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.dark .btn-hard-key:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3b4b63 0%, #1e293b 100%);
+  border-color: #38bdf8;
+  border-bottom-color: #0284c7;
+}
+
+.dark .btn-hard-key:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
