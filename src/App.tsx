@@ -47,6 +47,21 @@ import {
   suggestDeviceRole,
 } from './utils/deviceIdentity';
 
+const LEEWAY_API_ORIGIN = (
+  (import.meta.env.VITE_LEEWAY_API_ORIGIN as string | undefined) || ''
+).replace(/\/+$/, '');
+
+const apiUrl = (path: string): string => `${LEEWAY_API_ORIGIN}${path}`;
+
+const wsUrl = (): string => {
+  if (LEEWAY_API_ORIGIN) {
+    const parsed = new URL(LEEWAY_API_ORIGIN);
+    return `${parsed.protocol === 'https:' ? 'wss:' : 'ws:'}//${parsed.host}/ws`;
+  }
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}/ws`;
+};
+
 type ActiveTab = 'dialer' | 'mail' | 'devices' | 'audit';
 
 function staticPreviewSnapshot(): PortalSnapshot {
@@ -124,7 +139,7 @@ export default function App() {
       headers.set('Authorization', `Bearer ${authMemRef.current.deviceToken}`);
       headers.set('x-device-id', authMemRef.current.deviceId);
     }
-    const res = await fetch(url, { ...init, headers, credentials: 'include' });
+    const res = await fetch(apiUrl(url), { ...init, headers, credentials: 'include' });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
@@ -142,7 +157,7 @@ export default function App() {
 
     async function bootstrap() {
       try {
-        const sessionRes = await fetch('/api/devices/session', { credentials: 'include' });
+        const sessionRes = await fetch(apiUrl('/api/devices/session'), { credentials: 'include' });
         const contentType = sessionRes.headers.get('content-type') || '';
         if (!sessionRes.ok || !contentType.includes('application/json')) {
           // Static Pages has no Express backend. Never parse its HTML fallback as JSON.
@@ -162,7 +177,7 @@ export default function App() {
         const { role, defaultName } = suggestDeviceRole(platform);
         const capabilities = await probeDeviceCapabilities();
 
-        const regRes = await fetch('/api/devices/register', {
+        const regRes = await fetch(apiUrl('/api/devices/register'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -210,8 +225,7 @@ export default function App() {
 
     const connect = () => {
       if (!active) return;
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+      const ws = new WebSocket(wsUrl());
       wsRef.current = ws;
 
       ws.onopen = async () => {

@@ -170,6 +170,34 @@ export async function createPortalServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
 
+  const allowedOrigins = new Set(
+    (
+      process.env.LEEWAY_ALLOWED_ORIGINS?.trim() ||
+      'https://larrylee2912-ux.github.io,https://4citeb4u.github.io,http://127.0.0.1:3217,http://localhost:3217'
+    )
+      .split(',')
+      .map((value) => value.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+  );
+  app.use((req, res, next) => {
+    const origin = req.headers.origin?.replace(/\/+$/, '');
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, x-device-id',
+      );
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+    }
+    next();
+  });
+
   const requireDeviceAuth: express.RequestHandler = (req, res, next) => {
     const device = resolveDeviceFromHeaders(req.headers);
     if (!device) {
